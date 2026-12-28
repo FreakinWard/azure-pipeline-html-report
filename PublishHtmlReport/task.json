@@ -13,9 +13,9 @@
   "version": {
     "Major": "1",
     "Minor": "3",
-    "Patch": "0"
+    "Patch": "1"
   },
-  "minimumAgentVersion": "2.144.0",
+  "minimumAgentVersion": "4.248.0",
   "instanceNameFormat": "Publish Html Report",
   "inputs": [
     {
@@ -44,15 +44,11 @@
     }
   ],
   "execution": {
-    "Node10": {
-      "target": "index.js",
-      "argumentFormat": ""
-    },
-    "Node16": {
-      "target": "index.js",
-      "argumentFormat": ""
-    },
     "Node20_1": {
+      "target": "index.js",
+      "argumentFormat": ""
+    },
+    "Node24": {
       "target": "index.js",
       "argumentFormat": ""
     }
