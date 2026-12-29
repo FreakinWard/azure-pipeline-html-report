@@ -1,4 +1,9 @@
-# Html Reports (blakyaks.azure-pipeline-html-reports)
+# Html Viewer (AwardedSolutions.azure-pipelines-html-report-awardedsolutions)
+
+[![Build](https://dev.azure.com/aaronward/azure-pipeline-html-reports/_apis/build/status/html-viewer-release?branchName=main&stageName=Build&label=Build)](https://dev.azure.com/aaronward/azure-pipeline-html-reports/_build/latest?definitionId=35&branchName=main)
+[![Dev](https://dev.azure.com/aaronward/azure-pipeline-html-reports/_apis/build/status/html-viewer-release?branchName=main&stageName=Dev&label=Dev)](https://dev.azure.com/aaronward/azure-pipeline-html-reports/_build/latest?definitionId=35&branchName=main)
+[![Prod](https://dev.azure.com/aaronward/azure-pipeline-html-reports/_apis/build/status/html-viewer-release?branchName=main&stageName=Prod&label=Prod)](https://dev.azure.com/aaronward/azure-pipeline-html-reports/_build/latest?definitionId=35&branchName=main)
+[![E2E](https://dev.azure.com/aaronward/azure-pipeline-html-reports/_apis/build/status/html-viewer-e2e?branchName=main&label=E2E)](https://dev.azure.com/aaronward/azure-pipeline-html-reports/_build/latest?definitionId=36&branchName=main)
 
 An Azure DevOps extension that provides a task for publishing HTML formatted reports onto build and release pages.
 

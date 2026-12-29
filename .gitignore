@@ -6,3 +6,6 @@ dist
 
 # extension package
 *.vsix
+
+# test results
+junit.xml
