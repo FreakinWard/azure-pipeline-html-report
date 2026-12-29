@@ -2,15 +2,15 @@ const tl = require('azure-pipelines-task-lib/task');
 const globby = require('globby');
 const { readFileSync, writeFileSync, statSync } = require('fs');
 const { resolve, basename, dirname } = require('path');
-const cheerio = require('cheerio');
 const dashify = require('dashify');
 
 function addTaskAttachment(attachmentProps) {
   tl.addAttachment(attachmentProps.type, attachmentProps.name, attachmentProps.path);
 }
 
-function run() {
+async function run() {
   try {
+    const { parse, serialize } = await import('parse5');
     const reportInputPath = tl.getPathInput('reportDir', true, false);
     const isDir = statSync(reportInputPath).isDirectory();
     let files = [];
@@ -34,8 +34,7 @@ function run() {
     files.forEach(file => {
       tl.debug(`Reading report ${file}`);
       const fileContent = readFileSync(file, 'utf8');
-      const document = cheerio.load(fileContent);
-      writeFileSync(file, document.html());
+      writeFileSync(file, serialize(parse(fileContent)));
 
       const attachmentProperties = {
         name: generateAttachmentName(basename(file), isDir),
