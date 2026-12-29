@@ -17,10 +17,10 @@ jobs:
         variables:
           devVersion: $[ stageDependencies.stageBuild.Build.outputs['setVersions.devVersion'] ]
         steps:
-          - task: NodeTool@0
+          - task: UseNode@1
             displayName: Use Node 20
             inputs:
-              versionSpec: '20.x'
+              version: '20.x'
 
           - script: node .pipelines/app/scripts/e2e.mjs --os ${{ os }} --version $(devVersion) --pipeline '$(e2ePipelineName)'
             displayName: Run dev extension on ${{ os }}

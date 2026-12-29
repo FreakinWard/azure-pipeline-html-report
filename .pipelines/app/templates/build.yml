@@ -25,6 +25,7 @@ jobs:
         displayName: Set Versions
 
       - script: |
+          set -e
           mkdir -p '$(Build.ArtifactStagingDirectory)'
           npx --no-install tfx extension create --manifest-globs azure-devops-extension.json --output-path '$(Build.ArtifactStagingDirectory)/prod.vsix'
           node scripts/package-dev.mjs $(setVersions.devVersion) --output '$(Build.ArtifactStagingDirectory)/dev.vsix'
