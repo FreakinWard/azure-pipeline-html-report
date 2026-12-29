@@ -12,9 +12,18 @@ Drawn with [archify](https://github.com/tt-a1i/archify) from `docs/pipeline-flow
 
 ## Releasing
 
-1. Raise the version in `azure-devops-extension.json`, `PublishHtmlReport/task.json`, `package.json` and `PublishHtmlReport/package.json`.
-2. Merge to `main`. Dev publishes the private "Html Viewer Dev" extension and tests it on Linux and Windows.
-3. Approve Prod. It is skipped when the version is already on the Marketplace.
+[semantic-release](https://github.com/semantic-release/semantic-release) sets the version from the commit titles on `main` since the last release tag. Don't edit version numbers: the pipeline writes them into the packages, and ignores the ones in the files.
+
+| Title | Next version after 1.3.1 |
+| --- | --- |
+| `fix: ...` or `perf: ...` | 1.3.2 |
+| `feat: ...` | 1.4.0 |
+| `feat!: ...`, or a `BREAKING CHANGE:` note | 2.0.0 |
+| `docs: ...`, `ci: ...`, `chore: ...` and other types | No release |
+
+1. Give your commits and the pull request titles like these. The title becomes the commit title on `main` when you squash. [commitlint](https://commitlint.js.org) checks both in the build, and checks each commit on your machine once you've run `npm install`.
+2. Merge to `main`. Dev publishes the private "Html Viewer Dev" extension, numbered by the build, and tests it on Linux and Windows.
+3. Approve Prod on the newest run. It publishes, then tags the commit, for example `v1.3.2`. Prod is skipped when no release is due.
 
 A published version can't be rolled back. To undo one, publish a higher version.
 
@@ -24,5 +33,6 @@ To run by hand, choose `dev-only` or `full-ci` under **Manual Deployment**.
 
 - Environments `Dev` and `Prod`, with an approval on `Prod`.
 - Service connection `Marketplace_AwardedSolutions`: workload identity federation, no stored password. Its identity is a Contributor on the AwardedSolutions publisher and has only the Reader role on its own resource group. To add it, run the release pipeline once: the failed Dev step prints the ID to enter on the Members page. Only `html-viewer-release` may use it.
+- The GitHub connection may push tags, so that Prod can add the release tag.
 - The project's build service may queue `html-viewer-e2e`.
 - "Html Viewer Dev" is shared with, and installed in, the organization that runs these pipelines.

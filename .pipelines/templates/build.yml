@@ -5,7 +5,27 @@ jobs:
       vmImage: ubuntu-latest
 
     steps:
+      - checkout: self
+        fetchDepth: 0 # semantic-release reads every commit since the last release tag
+        fetchTags: true
+
       - template: npmInstall.yml
+
+      # A pull request build checks out a merge commit: its parents are main and the pull request.
+      - script: npx --no-install commitlint --from HEAD^1 --to HEAD^2 --verbose
+        displayName: Lint Commit Messages
+        condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
+
+      # The title becomes the commit message on main when the pull request is squashed.
+      - bash: |
+          set -o pipefail
+          if ! pr=$(curl -fsS --retry 3 "https://api.github.com/repos/$BUILD_REPOSITORY_NAME/pulls/$SYSTEM_PULLREQUEST_PULLREQUESTNUMBER"); then
+            echo '##vso[task.logissue type=warning]The title was not checked: GitHub did not answer.'
+            exit 0
+          fi
+          jq -r .title <<< "$pr" | npx --no-install commitlint --verbose
+        displayName: Lint Pull Request Title
+        condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
 
       - script: npm test
         displayName: Unit Tests
@@ -27,6 +47,7 @@ jobs:
       - script: |
           set -e
           mkdir -p '$(Build.ArtifactStagingDirectory)'
+          node .pipelines/scripts/release.mjs stamp $(setVersions.prodVersion)
           npx --no-install tfx extension create --manifest-globs azure-devops-extension.json --output-path '$(Build.ArtifactStagingDirectory)/prod.vsix'
           node .pipelines/scripts/package-dev.mjs $(setVersions.devVersion) --output '$(Build.ArtifactStagingDirectory)/dev.vsix'
         displayName: Package Prod and Dev

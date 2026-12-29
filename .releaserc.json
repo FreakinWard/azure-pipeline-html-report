@@ -1,0 +1,9 @@
+{
+  "branches": ["main"],
+  "plugins": [
+    ["@semantic-release/commit-analyzer", { "preset": "conventionalcommits" }],
+    ["@semantic-release/exec", {
+      "prepareCmd": "node .pipelines/scripts/marketplace.mjs publish --vsix \"$PROD_VSIX\" --expect ${nextRelease.version}"
+    }]
+  ]
+}

@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { checkRun, newestNode, planVersions, toJunit } from './checks.mjs';
 
-const task = { Major: '1', Minor: '3', Patch: '1' };
-const plan = { manifestVersion: '1.3.1', taskVersion: task, liveVersion: '1.3.0', buildId: '2400' };
+const plan = { last: '1.3.1', next: '1.3.2', liveVersion: '1.3.1', buildId: '2400' };
 const log = (version, node) => `2026-12-29T14:10:21.1Z Task         : Publish Html Report Dev\n2026-12-29T14:10:21.1Z Version      : ${version}\n2026-12-29T14:10:21.8Z ##[debug][Host] Node path: C:\\agent\\externals\\${node}\\bin\\node.exe\n`;
 const windowsRun = { os: 'Windows', result: 'succeeded', version: '1.3.2400', node: 24, logs: [log('1.3.2400', 'node24')], reports: [{ tab: 'Single windows-latest', html: '<h1>Single file on windows-latest</h1>' }] };
 const failures = run => checkRun(run).filter(c => c.error).map(c => c.name);
@@ -11,16 +10,17 @@ const failures = run => checkRun(run).filter(c => c.error).map(c => c.name);
 // Azure finds no results in the report when tests are not in a suite.
 describe('Release checks', () => {
   test('a new version goes to prod, and dev is numbered by build', () => {
-    assert.deepEqual(planVersions(plan), { prodVersion: '1.3.1', devVersion: '1.3.2400', isNewVersion: true });
+    assert.deepEqual(planVersions(plan), { prodVersion: '1.3.2', devVersion: '1.3.2400', isNewVersion: true });
+    assert.equal(planVersions({ ...plan, next: '1.4.0' }).devVersion, '1.4.2400');
   });
-  test('a version that is already live is not released again', () => {
-    assert.equal(planVersions({ ...plan, liveVersion: '1.3.1' }).isNewVersion, false);
+  test('commits that need no release skip prod', () => {
+    assert.deepEqual(planVersions({ ...plan, next: null }), { prodVersion: '1.3.1', devVersion: '1.3.2400', isNewVersion: false });
   });
-  test('manifest and task versions must match', () => {
-    assert.throws(() => planVersions({ ...plan, manifestVersion: '1.3.2' }), /Versions differ/);
+  test('a version that is live but not tagged yet is finished', () => {
+    assert.equal(planVersions({ ...plan, liveVersion: '1.3.2' }).isNewVersion, true);
   });
-  test('going back to an older version is refused, comparing numbers and not text', () => {
-    assert.throws(() => planVersions({ ...plan, liveVersion: '1.10.0' }), /older than/);
+  test('the last tag must match the Marketplace', () => {
+    assert.throws(() => planVersions({ ...plan, liveVersion: '1.3.0' }), /last release tag is v1.3.1/);
   });
   test('the newest Node handler is the one expected to run', () => {
     assert.equal(newestNode({ Node10: {}, Node20_1: {}, Node24: {} }), 24);
