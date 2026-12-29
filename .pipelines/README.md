@@ -2,9 +2,9 @@
 
 | Pipeline | File | Runs |
 | --- | --- | --- |
-| `html-viewer-build` | `app/azure-pipelines-build.yml` | On every pull request. Builds, tests and packages; never publishes. |
-| `html-viewer-release` | `app/azure-pipelines-release.yml` | On merges to `main`: Build → Dev → Prod. |
-| `html-viewer-e2e` | `app/azure-pipelines-e2e.yml` | Started by the Dev stage, and monthly. Uses the installed dev extension. |
+| `html-viewer-build` | `azure-pipelines-build.yml` | On every pull request. Builds, tests and packages; never publishes. |
+| `html-viewer-release` | `azure-pipelines-release.yml` | On merges to `main`: Build → Dev → Prod. |
+| `html-viewer-e2e` | `azure-pipelines-e2e.yml` | Started by the Dev stage, and monthly. Uses the installed dev extension. |
 
 ## Releasing
 

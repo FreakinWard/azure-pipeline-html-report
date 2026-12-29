@@ -1,6 +1,6 @@
 // Packages a built checkout as a private "dev" copy of the extension. The dev copy has its
 // own extension ID, task ID and task name, so it installs beside the published one.
-// Usage: node scripts/package-dev.mjs [version] [--root <checkout>] [--output <file>]
+// Usage: node .pipelines/scripts/package-dev.mjs [version] [--root <checkout>] [--output <file>]
 // Run `npm run build` in the checkout first. Source files are never modified.
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const DEV_TASK_ID = '43a69120-5ce1-4f02-8729-83523591e68e'; // keep stable between dev releases
-const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = resolve(here, '../..');
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { root: { type: 'string', default: repo }, output: { type: 'string' } } });
 const root = resolve(values.root);
 
@@ -25,7 +26,7 @@ try {
   }
   // Marketplace rejects a new extension whose icon matches an existing one.
   for (const path of ['icon.png', 'PublishHtmlReport/icon.png']) {
-    cpSync(join(repo, 'scripts/dev-icon.png'), join(stage, path));
+    cpSync(join(here, 'dev-icon.png'), join(stage, path));
   }
   const edit = (file, change) => {
     const json = JSON.parse(readFileSync(join(stage, file), 'utf8'));

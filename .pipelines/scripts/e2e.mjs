@@ -6,7 +6,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { checkRun, newestNode, toHtml, toJunit } from './checks.mjs';
 
-const DEV_TASK_ID = '43a69120-5ce1-4f02-8729-83523591e68e'; // same as in scripts/package-dev.mjs
+const DEV_TASK_ID = '43a69120-5ce1-4f02-8729-83523591e68e'; // same as in package-dev.mjs
 const { SYSTEM_COLLECTIONURI: org, SYSTEM_TEAMPROJECT: project, SYSTEM_ACCESSTOKEN: token, BUILD_SOURCEBRANCH: branch } = process.env;
 const { values: { os, version, pipeline, run: existingRun } } = parseArgs({
   options: { os: { type: 'string' }, version: { type: 'string' }, pipeline: { type: 'string' }, run: { type: 'string' } },

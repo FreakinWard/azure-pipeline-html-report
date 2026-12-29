@@ -22,7 +22,7 @@ jobs:
             inputs:
               version: '20.x'
 
-          - script: node .pipelines/app/scripts/e2e.mjs --os ${{ os }} --version $(devVersion) --pipeline '$(e2ePipelineName)'
+          - script: node .pipelines/scripts/e2e.mjs --os ${{ os }} --version $(devVersion) --pipeline '$(e2ePipelineName)'
             displayName: Run dev extension on ${{ os }}
             env:
               SYSTEM_ACCESSTOKEN: $(System.AccessToken)

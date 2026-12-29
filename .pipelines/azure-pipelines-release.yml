@@ -28,7 +28,7 @@ parameters:
     default: false
 
 variables:
-  - template: ../config.yml
+  - template: config.yml
     parameters:
       skipE2eTests: ${{ parameters.skipE2eTests }}
       manualDeployment: ${{ parameters.manualDeployment }}

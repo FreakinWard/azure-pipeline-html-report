@@ -10,7 +10,7 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  - template: ../config.yml
+  - template: config.yml
 
 jobs:
   - template: templates/build.yml

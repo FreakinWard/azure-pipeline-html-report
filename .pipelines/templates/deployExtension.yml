@@ -32,4 +32,4 @@ jobs:
                 azureSubscription: ${{ parameters.serviceConnection }}
                 scriptType: bash
                 scriptLocation: inlineScript
-                inlineScript: node .pipelines/app/scripts/marketplace.mjs publish --vsix "$(Pipeline.Workspace)/$(buildPackageName)/${{ lower(parameters.environmentType) }}.vsix"
+                inlineScript: node .pipelines/scripts/marketplace.mjs publish --vsix "$(Pipeline.Workspace)/$(buildPackageName)/${{ lower(parameters.environmentType) }}.vsix"
