@@ -1,0 +1,42 @@
+parameters:
+  - name: dependsOn
+    type: string
+
+  - name: operatingSystems
+    type: object
+
+jobs:
+  - ${{ each os in parameters.operatingSystems }}:
+      - job: jobE2E${{ os }}
+        displayName: E2E ${{ os }}
+        dependsOn: ${{ parameters.dependsOn }}
+        condition: and(succeeded(), eq(variables.skipE2eTests, 'False'))
+        timeoutInMinutes: 45
+        pool:
+          vmImage: ubuntu-latest
+        variables:
+          devVersion: $[ stageDependencies.stageBuild.Build.outputs['setVersions.devVersion'] ]
+        steps:
+          - task: UseNode@1
+            displayName: Use Node 20
+            inputs:
+              version: '20.x'
+
+          - script: node .pipelines/scripts/e2e.mjs --os ${{ os }} --version $(devVersion) --pipeline '$(e2ePipelineName)'
+            displayName: Run dev extension on ${{ os }}
+            env:
+              SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+          - task: PublishTestResults@2
+            displayName: Publish E2E Tests
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFiles: e2e-results/junit.xml
+              testRunTitle: E2E ${{ os }}
+
+          - task: PublishHtmlReport@1
+            displayName: Publish E2E Report
+            condition: succeededOrFailed()
+            inputs:
+              reportDir: e2e-results/index.html
+              tabName: E2E ${{ os }}

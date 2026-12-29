@@ -1,0 +1,39 @@
+jobs:
+  - job: Build
+    displayName: Build
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+      - template: npmInstall.yml
+
+      - script: node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=junit.xml .pipelines/scripts/checks.test.mjs
+        displayName: Unit Tests
+
+      - task: PublishTestResults@2
+        displayName: Publish Unit Tests
+        condition: succeededOrFailed()
+        inputs:
+          testResultsFiles: junit.xml
+          testRunTitle: Unit Tests
+
+      - script: npm run build:cidev
+        displayName: App Build
+
+      - script: node .pipelines/scripts/marketplace.mjs versions --build-id $(Build.BuildId)
+        name: setVersions
+        displayName: Set Versions
+
+      - script: |
+          set -e
+          mkdir -p '$(Build.ArtifactStagingDirectory)'
+          npx --no-install tfx extension create --manifest-globs azure-devops-extension.json --output-path '$(Build.ArtifactStagingDirectory)/prod.vsix'
+          node .pipelines/scripts/package-dev.mjs $(setVersions.devVersion) --output '$(Build.ArtifactStagingDirectory)/dev.vsix'
+        displayName: Package Prod and Dev
+
+      - task: PublishPipelineArtifact@1
+        displayName: Publish Artifact
+        inputs:
+          targetPath: $(Build.ArtifactStagingDirectory)
+          artifactType: 'pipeline'
+          artifactName: $(buildPackageName)

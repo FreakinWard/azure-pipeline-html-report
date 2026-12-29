@@ -1,0 +1,76 @@
+# Build -> Dev -> Prod. Merging to main starts it; Prod waits for approval on the Prod environment.
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+  paths:
+    exclude:
+      - .pipelines/*
+
+pr: none
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+parameters:
+  - name: manualDeployment
+    displayName: Manual Deployment
+    type: string
+    default: no-deployment
+    values:
+      - no-deployment
+      - dev-only
+      - full-ci
+
+  - name: skipE2eTests
+    type: boolean
+    default: false
+
+variables:
+  - template: config.yml
+    parameters:
+      skipE2eTests: ${{ parameters.skipE2eTests }}
+      manualDeployment: ${{ parameters.manualDeployment }}
+
+stages:
+  - stage: stageBuild
+    displayName: Build
+    jobs:
+      - template: templates/build.yml
+
+  - stage: stageDeployDev
+    displayName: Dev
+    dependsOn: stageBuild
+    condition: and(succeeded(), or(eq(variables.isCI, 'True'), eq(variables.isDevOnly, 'True'), eq(variables.isFullCI, 'True')))
+    jobs:
+      - template: templates/deployExtension.yml
+        parameters:
+          environmentType: Dev
+          serviceConnection: $(serviceConnection)
+
+      - template: templates/e2eTest.yml
+        parameters:
+          dependsOn: jobDeployDev
+          operatingSystems:
+            - Linux
+            - Windows
+
+  - stage: stageDeployProd
+    displayName: Prod
+    dependsOn:
+      - stageBuild
+      - stageDeployDev
+    # Skipped, without asking for approval, when this version is already on the Marketplace.
+    condition: |
+      and(
+        succeeded(),
+        eq(variables['Build.SourceBranch'], 'refs/heads/main'),
+        or(eq(variables.isCI, 'True'), eq(variables.isFullCI, 'True')),
+        eq(dependencies.stageBuild.outputs['Build.setVersions.isNewVersion'], 'true')
+      )
+    jobs:
+      - template: templates/deployExtension.yml
+        parameters:
+          environmentType: Prod
+          serviceConnection: $(serviceConnection)

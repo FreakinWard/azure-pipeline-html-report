@@ -1,0 +1,26 @@
+parameters:
+  - name: skipE2eTests
+    type: boolean
+    default: false
+
+  - name: manualDeployment
+    type: string
+    default: no-deployment
+
+variables:
+  # stages
+  isCI: $[in(variables['Build.Reason'], 'IndividualCI', 'BatchedCI')]
+  skipE2eTests: ${{ eq('true', parameters.skipE2eTests) }}
+  isDevOnly: ${{ eq('dev-only', parameters.manualDeployment) }}
+  isFullCI: ${{ eq('full-ci', parameters.manualDeployment) }}
+
+  # artifact
+  buildPackageName: $(System.DefinitionName)-$(Build.BuildNumber)
+
+  # marketplace
+  serviceConnection: 'Marketplace_AwardedSolutions'
+  e2ePipelineName: 'html-viewer-e2e'
+
+  # pipeline
+  npm_config_cache: $(Pipeline.Workspace)/.npm
+  cacheVersion: v1

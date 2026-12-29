@@ -1,0 +1,35 @@
+parameters:
+  - name: environmentType
+    type: string
+    values:
+      - Dev
+      - Prod
+
+  - name: serviceConnection
+    type: string
+
+jobs:
+  - deployment: jobDeploy${{ parameters.environmentType }}
+    displayName: Deploy ${{ parameters.environmentType }}
+    environment: ${{ parameters.environmentType }}
+    pool:
+      vmImage: ubuntu-latest
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - checkout: self
+
+            - download: current
+              artifact: $(buildPackageName)
+
+            - template: npmInstall.yml
+
+            - task: AzureCLI@2
+              displayName: Publish to Marketplace
+              timeoutInMinutes: 30
+              inputs:
+                azureSubscription: ${{ parameters.serviceConnection }}
+                scriptType: bash
+                scriptLocation: inlineScript
+                inlineScript: node .pipelines/scripts/marketplace.mjs publish --vsix "$(Pipeline.Workspace)/$(buildPackageName)/${{ lower(parameters.environmentType) }}.vsix"

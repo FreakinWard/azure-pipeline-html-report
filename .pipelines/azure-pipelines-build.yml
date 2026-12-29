@@ -1,0 +1,16 @@
+# Checks pull requests: builds, tests and packages, but never publishes.
+trigger: none
+
+pr:
+  branches:
+    include:
+      - '*'
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  - template: config.yml
+
+jobs:
+  - template: templates/build.yml

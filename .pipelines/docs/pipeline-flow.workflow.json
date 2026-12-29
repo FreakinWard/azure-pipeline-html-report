@@ -1,0 +1,223 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "From pull request to Marketplace",
+    "locale": "en",
+    "output": "pipeline-flow.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Done by a person"
+        },
+        "backend": {
+          "label": "Pipeline step"
+        },
+        "cloud": {
+          "label": "Published extension"
+        },
+        "external": {
+          "label": "Prod skipped"
+        },
+        "security": {
+          "label": "Run stops"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "pr",
+      "label": "Pull request"
+    },
+    {
+      "id": "release",
+      "label": "html-viewer-release"
+    },
+    {
+      "id": "e2e",
+      "label": "html-viewer-e2e"
+    },
+    {
+      "id": "EX",
+      "label": "Failures",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "open",
+    "check",
+    "merge",
+    "build",
+    "dev",
+    "test",
+    "approve",
+    "prod"
+  ],
+  "nodes": [
+    {
+      "id": "open",
+      "lane": "pr",
+      "col": 0,
+      "type": "frontend",
+      "icon": "person",
+      "label": "Open pull request",
+      "sublabel": "New version to release"
+    },
+    {
+      "id": "check",
+      "lane": "pr",
+      "col": 1,
+      "type": "backend",
+      "icon": "eye",
+      "label": "html-viewer-build",
+      "sublabel": "Test and package only"
+    },
+    {
+      "id": "merge",
+      "lane": "pr",
+      "col": 2,
+      "type": "frontend",
+      "icon": "flag",
+      "label": "Merge to main",
+      "sublabel": "Starts the release"
+    },
+    {
+      "id": "build",
+      "lane": "release",
+      "col": 2,
+      "type": "backend",
+      "icon": "tool",
+      "label": "Build",
+      "sublabel": "Dev and Prod packages"
+    },
+    {
+      "id": "dev",
+      "lane": "release",
+      "col": 3,
+      "type": "cloud",
+      "icon": "upload",
+      "label": "Deploy Dev",
+      "sublabel": "Private Html Viewer Dev"
+    },
+    {
+      "id": "test",
+      "lane": "e2e",
+      "col": 3,
+      "type": "backend",
+      "icon": "terminal",
+      "label": "E2E tests",
+      "sublabel": "Linux and Windows"
+    },
+    {
+      "id": "approve",
+      "lane": "release",
+      "col": 4,
+      "type": "frontend",
+      "icon": "lock",
+      "label": "Approve Prod",
+      "sublabel": "Waits for a person"
+    },
+    {
+      "id": "prod",
+      "lane": "release",
+      "col": 5,
+      "type": "cloud",
+      "icon": "globe",
+      "label": "Deploy Prod",
+      "sublabel": "Public Html Viewer"
+    },
+    {
+      "id": "skipped",
+      "lane": "e2e",
+      "col": 4,
+      "type": "external",
+      "icon": "success",
+      "label": "Finished",
+      "sublabel": "No Prod release"
+    },
+    {
+      "id": "badbuild",
+      "lane": "EX",
+      "col": 2,
+      "type": "security",
+      "icon": "failure",
+      "label": "Build failed",
+      "sublabel": "Nothing is published"
+    },
+    {
+      "id": "badtest",
+      "lane": "EX",
+      "col": 3,
+      "type": "security",
+      "icon": "failure",
+      "label": "E2E failed",
+      "sublabel": "Prod is blocked"
+    }
+  ],
+  "edges": [
+    {
+      "from": "open",
+      "to": "check",
+      "label": "Push",
+      "variant": "emphasis"
+    },
+    {
+      "from": "check",
+      "to": "merge",
+      "label": "Checks pass",
+      "variant": "emphasis"
+    },
+    {
+      "from": "merge",
+      "to": "build",
+      "label": "Trigger",
+      "variant": "emphasis"
+    },
+    {
+      "from": "build",
+      "to": "dev",
+      "label": "Packages",
+      "variant": "emphasis"
+    },
+    {
+      "from": "dev",
+      "to": "test",
+      "label": "Installed",
+      "variant": "emphasis"
+    },
+    {
+      "from": "test",
+      "to": "approve",
+      "label": "New version",
+      "variant": "emphasis"
+    },
+    {
+      "from": "approve",
+      "to": "prod",
+      "label": "Approved",
+      "variant": "emphasis"
+    },
+    {
+      "from": "test",
+      "to": "skipped",
+      "label": "Already live",
+      "role": "branch"
+    },
+    {
+      "from": "build",
+      "to": "badbuild",
+      "label": "Fails",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "test",
+      "to": "badtest",
+      "label": "Fails",
+      "role": "error",
+      "variant": "security"
+    }
+  ]
+}
