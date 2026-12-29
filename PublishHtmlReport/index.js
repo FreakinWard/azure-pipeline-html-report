@@ -17,7 +17,8 @@ async function run() {
     let summaryPath;
 
     if (isDir) {
-      files = globby.sync([`${reportInputPath}/**/*.{html,htm,HTML,HTM}`]); // Find all HTML files within the directory
+      // Keep Windows separators and literal folder names out of the glob pattern.
+      files = globby.sync('**/*.{html,htm,HTML,HTM}', { cwd: reportInputPath, absolute: true });
       summaryPath = resolve(reportInputPath, 'summary.json'); // Place summary in the directory
     } else {
       files = [reportInputPath]; // Single file case
