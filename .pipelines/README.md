@@ -23,7 +23,7 @@ Drawn with [archify](https://github.com/tt-a1i/archify) from `docs/pipeline-flow
 
 1. Give your commits and the pull request titles like these. The title becomes the commit title on `main` when you squash. [commitlint](https://commitlint.js.org) checks both in the build, and checks each commit on your machine once you've run `npm install`.
 2. Merge to `main`. Dev publishes the private "Html Viewer Dev" extension, numbered by the build, and tests it on Linux and Windows.
-3. Approve Prod on the newest run. It publishes, then tags the commit, for example `v1.3.2`. Prod is skipped when no release is due.
+3. Approve Prod on the newest run. It publishes, tags the commit, for example `v1.3.2`, and creates a GitHub Release with notes from the commit titles. Prod is skipped when no release is due.
 
 A published version can't be rolled back. To undo one, publish a higher version.
 
@@ -33,6 +33,7 @@ To run by hand, choose `dev-only` or `full-ci` under **Manual Deployment**.
 
 - Environments `Dev` and `Prod`, with an approval on `Prod`.
 - Service connection `Marketplace_AwardedSolutions`: workload identity federation, no stored password. Its identity is a Contributor on the AwardedSolutions publisher and has only the Reader role on its own resource group. To add it, run the release pipeline once: the failed Dev step prints the ID to enter on the Members page. Only `html-viewer-release` may use it.
-- The GitHub connection may push tags, so that Prod can add the release tag.
+- `main` takes changes only through pull requests that pass `html-viewer-build`.
+- Service connection `FreakinWard-GitHub`: the Azure Pipelines GitHub app. Prod uses it to push the release tag and create the GitHub Release. `html-viewer-release` must be permitted to use it.
 - The project's build service may queue `html-viewer-e2e`.
 - "Html Viewer Dev" is shared with, and installed in, the organization that runs these pipelines.

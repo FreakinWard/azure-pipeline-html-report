@@ -1,0 +1,28 @@
+# Adds the notes that semantic-release wrote to a GitHub Release. It is a separate job, so it can
+# be rerun by itself after the version is published.
+jobs:
+  - job: jobGitHubRelease
+    displayName: GitHub Release
+    dependsOn: jobDeployProd
+    pool:
+      vmImage: ubuntu-latest
+    variables:
+      prodVersion: $[ stageDependencies.stageBuild.Build.outputs['setVersions.prodVersion'] ]
+    steps:
+      - checkout: none
+
+      - download: current
+        artifact: release-notes
+
+      - task: GitHubRelease@1
+        displayName: Create GitHub Release
+        inputs:
+          gitHubConnection: $(gitHubConnection)
+          repositoryName: $(Build.Repository.Name)
+          action: create
+          tagSource: userSpecifiedTag
+          tag: v$(prodVersion)
+          title: v$(prodVersion)
+          releaseNotesFilePath: $(Pipeline.Workspace)/release-notes/release-notes.md
+          assets: ''
+          addChangeLog: false

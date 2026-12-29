@@ -66,9 +66,7 @@ Special thanks to the BlakYaks team for their significant contributions to this 
 
 ## Changelog
 
-### Unreleased
-
-- Corrected this changelog and the name at the top of this page. The task itself is unchanged
+Notes for v1.3.2 and later are on [GitHub Releases](https://github.com/FreakinWard/azure-pipeline-html-report/releases).
 
 ### v1.3.1 (2026-12-29)
 

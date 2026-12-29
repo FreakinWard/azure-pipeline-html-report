@@ -42,3 +42,9 @@ jobs:
                   inlineScript: node .pipelines/scripts/marketplace.mjs publish --vsix "$(Pipeline.Workspace)/$(buildPackageName)/dev.vsix"
               env:
                 PROD_VSIX: $(Pipeline.Workspace)/$(buildPackageName)/prod.vsix
+                RELEASE_NOTES: $(Agent.TempDirectory)/release-notes.md
+
+            - ${{ if eq(parameters.environmentType, 'Prod') }}:
+              - publish: $(Agent.TempDirectory)/release-notes.md
+                artifact: release-notes
+                displayName: Publish Release Notes

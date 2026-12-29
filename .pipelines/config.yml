@@ -19,6 +19,7 @@ variables:
 
   # marketplace
   serviceConnection: 'Marketplace_AwardedSolutions'
+  gitHubConnection: 'FreakinWard-GitHub'
   e2ePipelineName: 'html-viewer-e2e'
 
   # pipeline
