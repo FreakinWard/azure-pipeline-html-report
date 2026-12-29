@@ -37,6 +37,12 @@ function tfx(args, { quiet = false } = {}) {
   return run;
 }
 
+// The ID the Members page asks for. Only the identity itself can look it up.
+function memberId() {
+  const url = 'https://app.vssps.visualstudio.com/_apis/profile/profiles/me';
+  return execFileSync('az', ['rest', '-u', url, '--resource', MARKETPLACE, '--query', 'id', '-o', 'tsv'], { encoding: 'utf8' }).trim();
+}
+
 async function versions() {
   const manifest = readJson('azure-devops-extension.json');
   const plan = planVersions({
@@ -58,7 +64,9 @@ async function publish() {
   const target = ['--publisher', publisher, '--extension-id', id];
 
   const shown = tfx(['show', ...target, '--json'], { quiet: true });
-  if (shown.status !== 0) throw new Error(`This identity cannot read ${publisher}.${id}. Is it a Contributor on the publisher?\n${shown.stderr}`);
+  if (shown.status !== 0) {
+    throw new Error(`This identity cannot read ${publisher}.${id}. On the publisher's Members page, add ${memberId()} as a Contributor.\n${shown.stderr}`);
+  }
   if (JSON.parse(shown.stdout).versions.some(v => v.version === version)) {
     console.log(`${id} ${version} is already published.`); // a re-run of this stage
   } else if (tfx(['publish', '--vsix', values.vsix, '--no-wait-validation']).status !== 0) {

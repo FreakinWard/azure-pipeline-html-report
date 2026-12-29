@@ -19,6 +19,6 @@ To run by hand, choose `dev-only` or `full-ci` under **Manual Deployment**.
 ## Setup
 
 - Environments `Dev` and `Prod`, with an approval on `Prod`.
-- Service connection `Marketplace_AwardedSolutions`: workload identity federation, no stored password. Its identity is a Contributor on the AwardedSolutions publisher and needs no rights to change Azure resources. Only `html-viewer-release` may use it.
+- Service connection `Marketplace_AwardedSolutions`: workload identity federation, no stored password. Its identity is a Contributor on the AwardedSolutions publisher and has only the Reader role on its own resource group. To add it, run the release pipeline once: the failed Dev step prints the ID to enter on the Members page. Only `html-viewer-release` may use it.
 - The project's build service may queue `html-viewer-e2e`.
 - "Html Viewer Dev" is shared with, and installed in, the organization that runs these pipelines.
