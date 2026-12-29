@@ -1,0 +1,51 @@
+# Uses the installed dev extension in a real run. The Dev stage starts it, because a run that has
+# already started keeps the task version it was queued with.
+trigger: none
+pr: none
+
+schedules:
+  - cron: '0 12 1 * *'
+    displayName: Monthly check of the installed dev extension
+    branches:
+      include:
+        - main
+    always: true
+
+parameters:
+  - name: vmImage
+    type: string
+    default: ubuntu-latest
+    values:
+      - ubuntu-latest
+      - windows-latest
+
+variables:
+  System.Debug: true # the task log then shows which Node version ran the task
+
+jobs:
+  - job: E2E
+    displayName: E2E ${{ parameters.vmImage }}
+    pool:
+      vmImage: ${{ parameters.vmImage }}
+    steps:
+      - checkout: none
+
+      - pwsh: |
+          New-Item -ItemType Directory -Force one, many/nested | Out-Null
+          Set-Content one/index.html '<html><body><h1>Single file on ${{ parameters.vmImage }}</h1></body></html>'
+          Set-Content many/first.html '<html><body><h1>First on ${{ parameters.vmImage }}</h1></body></html>'
+          Set-Content many/nested/second.html '<html><body><h1>Second on ${{ parameters.vmImage }}</h1></body></html>'
+        displayName: Create sample reports
+
+      - task: PublishHtmlReportDev@1
+        displayName: Publish single file
+        inputs:
+          reportDir: one/index.html
+          tabName: Single ${{ parameters.vmImage }}
+
+      # Windows folder paths publish an empty report in every version so far, so Linux only.
+      - ${{ if eq(parameters.vmImage, 'ubuntu-latest') }}:
+          - task: PublishHtmlReportDev@1
+            displayName: Publish folder
+            inputs:
+              reportDir: many

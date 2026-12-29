@@ -13,7 +13,7 @@
     "build": "npm run clean && webpack --mode development",
     "postbuild": "npm run extension:package",
     "postinstall": "cd PublishHtmlReport && npm install",
-    "test": "echo No test available",
+    "test": "node --test .pipelines/app/scripts/checks.test.mjs",
     "prune": "npm prune --production --ignore-scripts",
     "extension:package": "tfx extension create --manifest-globs azure-devops-extension.json --overrides-file dev_manifest.json",
     "extension:publish": "tfx extension publish --manifest-globs azure-devops-extension.json src/**/*.json",

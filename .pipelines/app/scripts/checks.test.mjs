@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { checkRun, newestNode, planVersions, toJunit } from './checks.mjs';
+
+const task = { Major: '1', Minor: '3', Patch: '1' };
+const plan = { manifestVersion: '1.3.1', taskVersion: task, liveVersion: '1.3.0', buildId: '2400' };
+const log = (version, node) => `2026-12-29T14:10:21.1Z Task         : Publish Html Report Dev\n2026-12-29T14:10:21.1Z Version      : ${version}\n2026-12-29T14:10:21.8Z ##[debug][Host] Node path: C:\\agent\\externals\\${node}\\bin\\node.exe\n`;
+const windowsRun = { os: 'Windows', result: 'succeeded', version: '1.3.2400', node: 24, logs: [log('1.3.2400', 'node24')], reports: [{ tab: 'Single windows-latest', html: '<h1>Single file on windows-latest</h1>' }] };
+const failures = run => checkRun(run).filter(c => c.error).map(c => c.name);
+
+test('a new version goes to prod, and dev is numbered by build', () => {
+  assert.deepEqual(planVersions(plan), { prodVersion: '1.3.1', devVersion: '1.3.2400', isNewVersion: true });
+});
+test('a version that is already live is not released again', () => {
+  assert.equal(planVersions({ ...plan, liveVersion: '1.3.1' }).isNewVersion, false);
+});
+test('manifest and task versions must match', () => {
+  assert.throws(() => planVersions({ ...plan, manifestVersion: '1.3.2' }), /Versions differ/);
+});
+test('going back to an older version is refused, comparing numbers and not text', () => {
+  assert.throws(() => planVersions({ ...plan, liveVersion: '1.10.0' }), /older than/);
+});
+test('the newest Node handler is the one expected to run', () => {
+  assert.equal(newestNode({ Node10: {}, Node20_1: {}, Node24: {} }), 24);
+  assert.equal(newestNode({ Node10: {}, Node16: {}, Node20_1: {} }), 20);
+});
+test('a good run passes every check', () => assert.deepEqual(failures(windowsRun), []));
+test('an older Node version fails', () => {
+  assert.deepEqual(failures({ ...windowsRun, logs: [log('1.3.2400', 'node20_1')] }), ['Ran on Node 24 or newer']);
+});
+test('an outdated extension fails', () => {
+  assert.deepEqual(failures({ ...windowsRun, logs: [log('1.3.1', 'node24')] }), ['Ran version 1.3.2400']);
+});
+test('a missing or empty report fails', () => {
+  assert.deepEqual(failures({ ...windowsRun, reports: [] }), ['Report "Single windows-latest" has its content']);
+  assert.deepEqual(failures({ ...windowsRun, reports: [{ tab: 'Single windows-latest', html: '' }] }), ['Report "Single windows-latest" has its content']);
+});
+test('a run with no task logs fails', () => {
+  assert.equal(failures({ ...windowsRun, logs: [] }).length, 2);
+});
+test('failures are written to the test results', () => {
+  assert.match(toJunit('E2E', [{ name: 'a "b"', error: 'x < y' }]), /failures="1"[\s\S]*name="a &quot;b&quot;"><failure message="x &lt; y"/);
+});
