@@ -55,22 +55,28 @@ async function startRun() {
   return run.id;
 }
 
-const id = existingRun ?? await startRun();
-const runUrl = `${org}${encodeURIComponent(project)}/_build/results?buildId=${id}`;
-console.log(`Test run: ${runUrl}`);
-const { result } = await until('the test run to finish', 20, async () => {
-  const build = await call(`${projectApi}/build/builds/${id}?api-version=7.1`);
-  return build.status === 'completed' && build;
-});
+let runUrl = `${org}${encodeURIComponent(project)}/_build`;
+async function testRun() {
+  const id = existingRun ?? await startRun();
+  runUrl = `${org}${encodeURIComponent(project)}/_build/results?buildId=${id}`;
+  console.log(`Test run: ${runUrl}`);
+  const { result } = await until('the test run to finish', 20, async () => {
+    const build = await call(`${projectApi}/build/builds/${id}?api-version=7.1`);
+    return build.status === 'completed' && build;
+  });
 
-const { records } = await call(`${projectApi}/build/builds/${id}/timeline?api-version=7.1`);
-const tasks = records.filter(r => r.task?.id === DEV_TASK_ID && r.log && r.result !== 'skipped');
-const logs = await Promise.all(tasks.map(t => call(t.log.url, { text: true })));
-const { value: attachments } = await call(`${projectApi}/build/builds/${id}/attachments/report-html?api-version=7.1`);
-const reports = await Promise.all(attachments.map(async a => ({ tab: a.name.split('~')[0], html: await call(a._links.self.href, { text: true }) })));
+  const { records } = await call(`${projectApi}/build/builds/${id}/timeline?api-version=7.1`);
+  const tasks = records.filter(r => r.task?.id === DEV_TASK_ID && r.log && r.result !== 'skipped');
+  const logs = await Promise.all(tasks.map(t => call(t.log.url, { text: true })));
+  const { value: attachments } = await call(`${projectApi}/build/builds/${id}/attachments/report-html?api-version=7.1`);
+  const reports = await Promise.all(attachments.map(async a => ({ tab: a.name.split('~')[0], html: await call(a._links.self.href, { text: true }) })));
 
-const node = newestNode(JSON.parse(readFileSync('PublishHtmlReport/task.json', 'utf8')).execution);
-const checks = checkRun({ os, result, logs, reports, version, node });
+  const node = newestNode(JSON.parse(readFileSync('PublishHtmlReport/task.json', 'utf8')).execution);
+  return checkRun({ os, result, logs, reports, version, node });
+}
+
+// A test that cannot start is reported as a failure too.
+const checks = await testRun().catch(error => [{ name: 'Test run finished and could be checked', error: error.message }]);
 const title = `E2E ${os}`;
 mkdirSync('e2e-results', { recursive: true });
 writeFileSync('e2e-results/junit.xml', toJunit(title, checks));
