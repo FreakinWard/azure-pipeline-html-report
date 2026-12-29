@@ -1,5 +1,9 @@
 # Pipelines
 
+![Pipeline flow: a pull request is built and tested; merging to main builds, deploys Dev and runs the E2E tests; a new version then waits for approval before Prod](docs/pipeline-flow.svg)
+
+Drawn with [archify](https://github.com/tt-a1i/archify) from `docs/pipeline-flow.workflow.json`. Change that file and export the image again when the flow changes.
+
 | Pipeline | File | Runs |
 | --- | --- | --- |
 | `html-viewer-build` | `azure-pipelines-build.yml` | On every pull request. Builds, tests and packages; never publishes. |
