@@ -14,7 +14,7 @@
     "postbuild": "npm run extension:package",
     "postinstall": "cd PublishHtmlReport && npm install",
     "prepare": "husky",
-    "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=junit.xml .pipelines/scripts/checks.test.mjs .pipelines/scripts/nextVersion.test.mjs",
+    "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=junit.xml .pipelines/scripts/checks.test.mjs .pipelines/scripts/nextVersion.test.mjs test/report-directory.test.js",
     "prune": "npm prune --production --ignore-scripts",
     "extension:package": "tfx extension create --manifest-globs azure-devops-extension.json --overrides-file dev_manifest.json",
     "extension:publish": "tfx extension publish --manifest-globs azure-devops-extension.json src/**/*.json",
