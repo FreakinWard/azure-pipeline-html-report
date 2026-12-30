@@ -24,7 +24,7 @@ const nodeMajor = name => Number(/^node(\d+)/i.exec(name)?.[1] ?? 0);
 export const newestNode = execution => Math.max(...Object.keys(execution).map(nodeMajor));
 
 const EXPECTED_REPORTS = {
-  Linux: { 'Single ubuntu-latest': 'Single file on ubuntu-latest', 'first.html': 'First on ubuntu-latest', 'second.html': 'Second on ubuntu-latest' },
+  Linux: { 'Single ubuntu-latest': 'Single file on ubuntu-latest', 'first.html': 'First on ubuntu-latest', 'second.html': 'Second on ubuntu-latest', 'Read-only': 'Read-only on ubuntu-latest' },
   Windows: { 'Single windows-latest': 'Single file on windows-latest', 'first.html': 'First on windows-latest', 'second.html': 'Second on windows-latest' },
 };
 
