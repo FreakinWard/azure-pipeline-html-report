@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { describe, test } from 'node:test';
 import { checkRun, newestNode, planVersions, toJunit } from './checks.mjs';
 
 const plan = { last: '1.3.1', next: '1.3.2', liveVersion: '1.3.1', buildId: '2400' };

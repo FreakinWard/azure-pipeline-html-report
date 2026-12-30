@@ -1,21 +1,20 @@
-const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
-const { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
-const { tmpdir } = require('node:os');
-const { join, resolve } = require('node:path');
-const { test } = require('node:test');
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 
 for (const folder of ['Report Files', 'Reports [QA]']) {
-  test('publishes nested HTML reports from a native folder path: ' + folder, t => {
+  test('publishes nested HTML reports from a native folder path: ' + folder, () => {
     const root = mkdtempSync(join(tmpdir(), 'publish-html-'));
-    t.after(() => rmSync(root, { recursive: true, force: true }));
+    onTestFinished(() => rmSync(root, { recursive: true, force: true }));
     const dir = join(root, folder);
     mkdirSync(join(dir, 'nested'), { recursive: true });
     const files = [join(dir, 'index.html'), join(dir, 'nested', 'second.HTM')];
     for (const file of files) writeFileSync(file, '<p>Report</p>');
     writeFileSync(join(dir, 'ignore.txt'), 'Not a report');
 
-    const output = execFileSync(process.execPath, [require.resolve('../PublishHtmlReport/index.js')], {
+    const output = execFileSync(process.execPath, [resolve('PublishHtmlReport/index.js')], {
       cwd: root,
       encoding: 'utf8',
       env: {
