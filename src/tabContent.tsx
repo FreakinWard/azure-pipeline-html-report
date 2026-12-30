@@ -6,6 +6,7 @@ import { getClient } from "azure-devops-extension-api";
 import { Build, BuildRestClient, Attachment } from "azure-devops-extension-api/Build";
 import { Observer } from "azure-devops-ui/Observer";
 import { Tab, TabBar, TabSize } from "azure-devops-ui/Tabs";
+import { sortInRunOrder } from "./reportOrder";
 
 const ATTACHMENT_TYPE = "report-html";
 
@@ -74,7 +75,9 @@ class BuildAttachmentClient extends AttachmentClient {
 
   public async init() {
     const buildClient: BuildRestClient = getClient(BuildRestClient);
-    this.attachments = await buildClient.getAttachments(this.build.project.id, this.build.id, ATTACHMENT_TYPE);
+    const attachments = await buildClient.getAttachments(this.build.project.id, this.build.id, ATTACHMENT_TYPE);
+    this.attachments = await sortInRunOrder(attachments, timelineId =>
+      buildClient.getBuildTimeline(this.build.project.id, this.build.id, timelineId));
     console.log(this.attachments);
   }
 }

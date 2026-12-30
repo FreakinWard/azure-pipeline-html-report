@@ -15,6 +15,8 @@ In order to see a report tab you must use the  `Publish HTML Report` task. This 
 
 - Report tab names will use the filename rather than the `tabName` when a directory path has been provided for the `reportDir` parameter. This is the default behaviour and must be overridden by setting `useFilenameTabs` parameter is set to `false`.
 
+- Report tabs follow the order of the stages, jobs and steps that published them. Files from the same step are sorted by name.
+
 ### Example YAML use
 
 ```YAML
