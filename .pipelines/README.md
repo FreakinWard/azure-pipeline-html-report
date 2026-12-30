@@ -22,7 +22,7 @@ Drawn with [archify](https://github.com/tt-a1i/archify) from `docs/pipeline-flow
 | `docs: ...`, `ci: ...`, `chore: ...` and other types | No release |
 
 1. Give your commits and the pull request titles like these. The title becomes the commit title on `main` when you squash. [commitlint](https://commitlint.js.org) checks the commits in the build and the title in the `semantic-pr-title` GitHub workflow, which runs again when you edit the title. It also checks each commit on your machine once you've run `npm install`.
-2. Merge to `main`. Dev publishes the private "Html Viewer Dev" extension, numbered by the build, and tests it on Linux and Windows.
+2. Merge to `main`. Dev publishes the private "Html Viewer Dev" extension and tests it on Linux and Windows. Its version is `1.4.<seconds since 1970>`, new on every deploy, and its description names the release it leads to.
 3. Approve Prod on the newest run. It publishes, tags the commit, for example `v1.3.2`, and creates a GitHub Release with notes from the commit titles. Prod is skipped when no release is due.
 
 A published version can't be rolled back. To undo one, publish a higher version.

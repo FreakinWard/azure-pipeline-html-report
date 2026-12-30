@@ -15,7 +15,7 @@ jobs:
         pool:
           vmImage: ubuntu-latest
         variables:
-          devVersion: $[ stageDependencies.stageBuild.Build.outputs['setVersions.devVersion'] ]
+          devVersion: $[ dependencies.${{ parameters.dependsOn }}.outputs['${{ parameters.dependsOn }}.packageDev.devVersion'] ]
         steps:
           - task: UseNode@1
             displayName: Use Node 20

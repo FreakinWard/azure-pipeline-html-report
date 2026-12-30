@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { checkRun, newestNode, planVersions, toJunit } from './checks.mjs';
 
-const plan = { last: '1.3.1', next: '1.3.2', liveVersion: '1.3.1', buildId: '2400' };
+const plan = { last: '1.3.1', next: '1.3.2', liveVersion: '1.3.1' };
 const log = (version, node) => `2026-12-29T14:10:21.1Z Task         : Publish Html Report Dev\n2026-12-29T14:10:21.1Z Version      : ${version}\n2026-12-29T14:10:21.8Z ##[debug][Host] Node path: C:\\agent\\externals\\${node}\\bin\\node.exe\n`;
 const single = { tab: 'Single windows-latest', html: '<h1>Single file on windows-latest</h1>' };
 const folder = [{ tab: 'first.html', html: '<h1>First on windows-latest</h1>' }, { tab: 'second.html', html: '<h1>Second on windows-latest</h1>' }];
@@ -10,12 +10,11 @@ const failures = run => checkRun(run).filter(c => c.error).map(c => c.name);
 
 // Azure finds no results in the report when tests are not in a suite.
 describe('Release checks', () => {
-  test('a new version goes to prod, and dev is numbered by build', () => {
-    assert.deepEqual(planVersions(plan), { prodVersion: '1.3.2', devVersion: '1.3.2400', isNewVersion: true });
-    assert.equal(planVersions({ ...plan, next: '1.4.0' }).devVersion, '1.4.2400');
+  test('a new version goes to prod, and dev is described as its pre-release', () => {
+    assert.deepEqual(planVersions(plan), { prodVersion: '1.3.2', devDescription: 'Pre-release of 1.3.2', isNewVersion: true });
   });
   test('commits that need no release skip prod', () => {
-    assert.deepEqual(planVersions({ ...plan, next: null }), { prodVersion: '1.3.1', devVersion: '1.3.2400', isNewVersion: false });
+    assert.deepEqual(planVersions({ ...plan, next: null }), { prodVersion: '1.3.1', devDescription: 'No release due since 1.3.1', isNewVersion: false });
   });
   test('a version that is live but not tagged yet is finished', () => {
     assert.equal(planVersions({ ...plan, liveVersion: '1.3.2' }).isNewVersion, true);
