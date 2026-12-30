@@ -1,5 +1,5 @@
 // marketplace.mjs versions --build-id <id>   Sets devVersion, prodVersion and isNewVersion.
-// marketplace.mjs publish --vsix <file>      Publishes, then waits until the Marketplace accepts it.
+// marketplace.mjs publish --vsix <file> [--expect <version>]   Publishes, then waits until it is accepted.
 // publish signs in with the Azure identity of the AzureCLI task, so there is no stored token.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { planVersions } from './checks.mjs';
 const MARKETPLACE = '499b84ac-1321-427f-aa17-267ca6975798'; // Azure DevOps and Marketplace resource ID
 const { values, positionals: [command] } = parseArgs({
   allowPositionals: true,
-  options: { 'build-id': { type: 'string' }, vsix: { type: 'string' } },
+  options: { 'build-id': { type: 'string' }, vsix: { type: 'string' }, expect: { type: 'string' } },
 });
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 
@@ -45,9 +45,9 @@ function memberId() {
 
 async function versions() {
   const manifest = readJson('azure-devops-extension.json');
+  const commits = JSON.parse(execFileSync('node', ['.pipelines/scripts/nextVersion.mjs'], { encoding: 'utf8' }));
   const plan = planVersions({
-    manifestVersion: manifest.version,
-    taskVersion: readJson('PublishHtmlReport/task.json').version,
+    ...commits,
     liveVersion: await liveVersion(manifest),
     buildId: values['build-id'],
   });
@@ -61,6 +61,7 @@ async function publish() {
   const manifest = execFileSync('unzip', ['-p', values.vsix, 'extension.vsixmanifest'], { encoding: 'utf8' });
   const identity = /<Identity [^>]*>/.exec(manifest)[0];
   const [id, version, publisher] = ['Id', 'Version', 'Publisher'].map(name => new RegExp(` ${name}="([^"]+)"`).exec(identity)[1]);
+  if (values.expect && values.expect !== version) throw new Error(`The package is ${version}, but the commits make ${values.expect}.`);
   const target = ['--publisher', publisher, '--extension-id', id];
 
   const shown = tfx(['show', ...target, '--json'], { quiet: true });

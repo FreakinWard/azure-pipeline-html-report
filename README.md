@@ -60,22 +60,59 @@ This will compile the source code, package the extension, and create a VSIX file
 
 ## Acknowledgments
 
+This extension is based on the original [azure-pipeline-html-report](https://github.com/JakubRumpca/azure-pipeline-html-report) by Jakub Rumpca.
+
 Special thanks to the BlakYaks team for their significant contributions to this project. This repository has incorporated many valuable improvements from the [blakyaks/azure-pipeline-html-reports](https://github.com/blakyaks/azure-pipeline-html-reports) fork, including Node.js 20 support, modern dependency updates, and various UI/UX enhancements. Their work has been instrumental in keeping this extension current and feature-rich.
 
 ## Changelog
 
-### v1.3.0
+Notes for v1.3.2 and later are on [GitHub Releases](https://github.com/FreakinWard/azure-pipeline-html-report/releases).
+
+### v1.3.1 (2026-12-29)
+
+- Added Node 24 support, contributed by [buchk](https://github.com/buchk) in [#11](https://github.com/FreakinWard/azure-pipeline-html-report/pull/11)
+- Removed Node 10 and Node 16 support. Agent version 4.248.0 or later is now required
+
+### v1.3.0 (2025-06-07)
+
+- Added Node 16 and Node 20 support, and kept Node 10
+- Brought in the BlakYaks fork's changes up to its own v1.3.0, listed [below](#changes-from-the-blakyaks-fork)
+- Versions 1.0.21 to 1.0.23, published earlier the same day, contain the same task
+
+### v1.0.18 to v1.0.20 (2024-11-23)
+
+- Versions 1.0.18 and 1.0.19 moved the task to Node 20. Version 1.0.20 moved it back to Node 10
+
+### v1.0.17 (2024-11-03)
+
+- Added the open source license
+
+### v1.0.9 to v1.0.16 (May 2023)
+
+- First versions published from this repository
+- Fixed tab names in multi-stage pipelines, so the name you pass is shown
+- Fixed the spacing of the report tab
+
+### v1.0.0 to v1.0.8 (December 2020 to January 2021)
+
+- Original versions by Jakub Rumpca
+
+## Changes from the BlakYaks fork
+
+These version numbers belong to the [BlakYaks fork](https://github.com/blakyaks/azure-pipeline-html-reports). All of these changes reached this extension in v1.3.0.
+
+### BlakYaks v1.3.0 (2025-01-23)
 
 - Addresses multiple CSS issues including [this](https://github.com/blakyaks/azure-pipeline-html-reports/issues/15) reported issue
 - Added functionality as per this [feature request](https://github.com/blakyaks/azure-pipeline-html-reports/issues/14) so that the tabs are not shown in the UI when only one report is provided
 - Updates task so that upper cased HTML/HTM files will also be imported if present
 
-### v1.2.1
+### BlakYaks v1.2.1 (2024-11-15)
 
 - Added support for setting tab names automatically based on filename when scanning directories for reports as per this [feature request](https://github.com/blakyaks/azure-pipeline-html-reports/issues/4)
 - Removed the stage attempt badge for initial job runs
 
-### v1.2.0
+### BlakYaks v1.2.0 (2024-11-14)
 
 - Addresses this [issue](https://github.com/blakyaks/azure-pipeline-html-reports/issues/2) which was carried over from the original source project. The `reportDir` property now supports both directory and file paths; if a directory is specified, all `*.html` and `*.htm` files in that directory will be displayed. An example is shown below:
 
@@ -88,9 +125,9 @@ Special thanks to the BlakYaks team for their significant contributions to this 
     tabName: 'E2E ${{ parameters.region }}-${{ parameters.slotName }}'
 ```
 
-### v1.1.1
+### BlakYaks v1.1.1 (2024-11-05)
 
-This version patches the [AwardedSolutions](https://github.com/FreakinWard/azure-pipeline-html-report) release and is now maintained for future support purposes. The BlakYaks release supports Node 16 and Node 20 runners, removing the deprecation notice displayed during pipeline runs.
+This version came from the BlakYaks fork of the [AwardedSolutions](https://github.com/FreakinWard/azure-pipeline-html-report) release. It supports Node 16 and Node 20 runners, removing the deprecation notice displayed during pipeline runs.
 
 Task names and inputs were maintained to simplify update from previous releases.
 

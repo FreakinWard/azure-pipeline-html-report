@@ -1,18 +1,16 @@
 // Pure rules shared by the pipeline scripts, kept apart so they can be unit tested.
 
-export function planVersions({ manifestVersion, taskVersion, liveVersion, buildId }) {
-  const task = [taskVersion.Major, taskVersion.Minor, taskVersion.Patch].join('.');
-  if (task !== manifestVersion) {
-    throw new Error(`Versions differ: azure-devops-extension.json is ${manifestVersion}, task.json is ${task}.`);
+export function planVersions({ last, next, liveVersion, buildId }) {
+  const prodVersion = next ?? last;
+  // Live is already the next version when a Prod run published it but could not add the tag.
+  if (liveVersion !== last && liveVersion !== next) {
+    throw new Error(`The Marketplace has ${liveVersion}, but the last release tag is v${last}.`);
   }
-  if (compareVersions(manifestVersion, liveVersion) < 0) {
-    throw new Error(`${manifestVersion} is older than ${liveVersion}, which is already on the Marketplace.`);
-  }
-  const [major, minor] = manifestVersion.split('.');
+  const [major, minor] = prodVersion.split('.');
   return {
-    prodVersion: manifestVersion,
+    prodVersion,
     devVersion: `${major}.${minor}.${buildId}`, // build IDs only go up, so every dev release is newer
-    isNewVersion: manifestVersion !== liveVersion,
+    isNewVersion: next !== null,
   };
 }
 

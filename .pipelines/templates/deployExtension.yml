@@ -19,6 +19,10 @@ jobs:
         deploy:
           steps:
             - checkout: self
+              ${{ if eq(parameters.environmentType, 'Prod') }}:
+                fetchDepth: 0
+                fetchTags: true
+                persistCredentials: true # lets semantic-release push the release tag
 
             - download: current
               artifact: $(buildPackageName)
@@ -32,4 +36,15 @@ jobs:
                 azureSubscription: ${{ parameters.serviceConnection }}
                 scriptType: bash
                 scriptLocation: inlineScript
-                inlineScript: node .pipelines/scripts/marketplace.mjs publish --vsix "$(Pipeline.Workspace)/$(buildPackageName)/${{ lower(parameters.environmentType) }}.vsix"
+                ${{ if eq(parameters.environmentType, 'Prod') }}:
+                  inlineScript: node .pipelines/scripts/release.mjs prod
+                ${{ else }}:
+                  inlineScript: node .pipelines/scripts/marketplace.mjs publish --vsix "$(Pipeline.Workspace)/$(buildPackageName)/dev.vsix"
+              env:
+                PROD_VSIX: $(Pipeline.Workspace)/$(buildPackageName)/prod.vsix
+                RELEASE_NOTES: $(Agent.TempDirectory)/release-notes.md
+
+            - ${{ if eq(parameters.environmentType, 'Prod') }}:
+              - publish: $(Agent.TempDirectory)/release-notes.md
+                artifact: release-notes
+                displayName: Publish Release Notes

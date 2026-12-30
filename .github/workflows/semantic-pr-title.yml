@@ -1,0 +1,36 @@
+# The pull request title becomes the commit title on main when it is squashed, and that decides the
+# next version. This runs on GitHub because Azure Pipelines doesn't start a build when a title is edited.
+name: semantic-pr-title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: semantic-pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  semantic-pr-title:
+    name: semantic-pr-title
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Lint title
+        env:
+          TITLE: ${{ github.event.pull_request.title }} # passed as data, so a title can't run commands
+        run: printf '%s\n' "$TITLE" | npx --no-install commitlint --verbose

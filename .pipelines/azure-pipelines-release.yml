@@ -74,3 +74,5 @@ stages:
         parameters:
           environmentType: Prod
           serviceConnection: $(serviceConnection)
+
+      - template: templates/githubRelease.yml

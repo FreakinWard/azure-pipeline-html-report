@@ -13,7 +13,8 @@
     "build": "npm run clean && webpack --mode development",
     "postbuild": "npm run extension:package",
     "postinstall": "cd PublishHtmlReport && npm install",
-    "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=junit.xml .pipelines/scripts/checks.test.mjs",
+    "prepare": "husky",
+    "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=junit.xml .pipelines/scripts/checks.test.mjs .pipelines/scripts/nextVersion.test.mjs",
     "prune": "npm prune --production --ignore-scripts",
     "extension:package": "tfx extension create --manifest-globs azure-devops-extension.json --overrides-file dev_manifest.json",
     "extension:publish": "tfx extension publish --manifest-globs azure-devops-extension.json src/**/*.json",
@@ -35,18 +36,24 @@
     "react-inspector": "^6.0.2"
   },
   "devDependencies": {
+    "@commitlint/cli": "^20.5.3",
+    "@commitlint/config-conventional": "^20.5.3",
+    "@semantic-release/exec": "^7.1.0",
     "@types/node": "^22.10.5",
     "@types/node-fetch": "^2.5.5",
     "@types/react": "^16.8.1",
     "@types/react-dom": "16.8.1",
     "base64-inline-loader": "^2.0.1",
+    "conventional-changelog-conventionalcommits": "^9.3.1",
     "copy-webpack-plugin": "^12.0.2",
     "css-loader": "^7.1.2",
     "file-loader": "^6.0.0",
+    "husky": "^9.1.7",
     "jsdom": "^25.0.1",
     "rimraf": "^6.0.1",
     "sass": "^1.80.6",
     "sass-loader": "^16.0.4",
+    "semantic-release": "^24.2.9",
     "style-loader": "^4.0.0",
     "tfx-cli": "^0.17.0",
     "ts-loader": "^9.5.1",
@@ -54,6 +61,9 @@
     "webpack": "^5.97.1",
     "webpack-cli": "^5.1.4",
     "webpack-dev-server": "^5.2.0"
+  },
+  "overrides": {
+    "@octokit/request": "10.0.14"
   },
   "eslintConfig": {
     "extends": "react-app"
