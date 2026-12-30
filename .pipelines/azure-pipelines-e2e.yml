@@ -43,9 +43,7 @@ jobs:
           reportDir: one/index.html
           tabName: Single ${{ parameters.vmImage }}
 
-      # Windows folder paths publish an empty report in every version so far, so Linux only.
-      - ${{ if eq(parameters.vmImage, 'ubuntu-latest') }}:
-          - task: PublishHtmlReportDev@1
-            displayName: Publish folder
-            inputs:
-              reportDir: many
+      - task: PublishHtmlReportDev@1
+        displayName: Publish folder
+        inputs:
+          reportDir: many

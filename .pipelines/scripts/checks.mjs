@@ -26,7 +26,7 @@ export const newestNode = execution => Math.max(...Object.keys(execution).map(no
 
 const EXPECTED_REPORTS = {
   Linux: { 'Single ubuntu-latest': 'Single file on ubuntu-latest', 'first.html': 'First on ubuntu-latest', 'second.html': 'Second on ubuntu-latest' },
-  Windows: { 'Single windows-latest': 'Single file on windows-latest' },
+  Windows: { 'Single windows-latest': 'Single file on windows-latest', 'first.html': 'First on windows-latest', 'second.html': 'Second on windows-latest' },
 };
 
 // Returns one { name, error } per check; error is null when it passed.
