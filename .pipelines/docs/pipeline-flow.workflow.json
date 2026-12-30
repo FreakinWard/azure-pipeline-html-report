@@ -90,7 +90,7 @@
       "type": "backend",
       "icon": "tool",
       "label": "Build",
-      "sublabel": "Dev and Prod packages"
+      "sublabel": "App and Prod package"
     },
     {
       "id": "dev",
