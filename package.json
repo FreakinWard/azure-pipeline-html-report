@@ -62,6 +62,9 @@
     "webpack-cli": "^5.1.4",
     "webpack-dev-server": "^5.2.0"
   },
+  "overrides": {
+    "@octokit/request": "10.0.14"
+  },
   "eslintConfig": {
     "extends": "react-app"
   },
