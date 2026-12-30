@@ -4,11 +4,6 @@ steps:
     inputs:
       version: '20.x'
 
-  # Both lockfiles name a private registry that is unreachable from here. The integrity hashes
-  # still have to match, so the packages are the same.
-  - script: sed -i 's#https://alm-npmjs/nexus/repository/npm_group/#https://registry.npmjs.org/#g' package-lock.json PublishHtmlReport/package-lock.json
-    displayName: Use public npm registry
-
   - task: Cache@2
     displayName: Cache npm
     inputs:
