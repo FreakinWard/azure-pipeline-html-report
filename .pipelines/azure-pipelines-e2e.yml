@@ -47,3 +47,20 @@ jobs:
         displayName: Publish folder
         inputs:
           reportDir: many
+
+      # A container that runs as root leaves reports like this one.
+      - ${{ if eq(parameters.vmImage, 'ubuntu-latest') }}:
+          - bash: |
+              mkdir readonly
+              echo '<html><body><h1>Read-only on ${{ parameters.vmImage }}</h1></body></html>' > readonly/index.html
+              sudo chown -R root:root readonly
+              sudo chmod 444 readonly/index.html
+              sudo chmod 755 readonly
+              ls -la readonly
+            displayName: Create a report owned by root
+
+          - task: PublishHtmlReportDev@1
+            displayName: Publish read-only report
+            inputs:
+              reportDir: readonly/index.html
+              tabName: Read-only

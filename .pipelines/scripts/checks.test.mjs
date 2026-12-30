@@ -6,6 +6,16 @@ const log = (version, node) => `2026-12-29T14:10:21.1Z Task         : Publish Ht
 const single = { tab: 'Single windows-latest', html: '<h1>Single file on windows-latest</h1>' };
 const folder = [{ tab: 'first.html', html: '<h1>First on windows-latest</h1>' }, { tab: 'second.html', html: '<h1>Second on windows-latest</h1>' }];
 const windowsRun = { os: 'Windows', result: 'succeeded', version: '1.3.2400', node: 24, logs: [log('1.3.2400', 'node24')], reports: [single, ...folder] };
+const linuxRun = {
+  ...windowsRun,
+  os: 'Linux',
+  reports: [
+    { tab: 'Single ubuntu-latest', html: '<h1>Single file on ubuntu-latest</h1>' },
+    { tab: 'first.html', html: '<h1>First on ubuntu-latest</h1>' },
+    { tab: 'second.html', html: '<h1>Second on ubuntu-latest</h1>' },
+    { tab: 'Read-only', html: '<h1>Read-only on ubuntu-latest</h1>' },
+  ],
+};
 const failures = run => checkRun(run).filter(c => c.error).map(c => c.name);
 
 // Azure finds no results in the report when tests are not in a suite.
@@ -26,7 +36,13 @@ describe('Release checks', () => {
     assert.equal(newestNode({ Node10: {}, Node20_1: {}, Node24: {} }), 24);
     assert.equal(newestNode({ Node10: {}, Node16: {}, Node20_1: {} }), 20);
   });
-  test('a good run passes every check', () => assert.deepEqual(failures(windowsRun), []));
+  test('a good run passes every check', () => {
+    assert.deepEqual(failures(windowsRun), []);
+    assert.deepEqual(failures(linuxRun), []);
+  });
+  test('a missing read-only report fails on Linux', () => {
+    assert.deepEqual(failures({ ...linuxRun, reports: linuxRun.reports.slice(0, 3) }), ['Report "Read-only" has its content']);
+  });
   test('an older Node version fails', () => {
     assert.deepEqual(failures({ ...windowsRun, logs: [log('1.3.2400', 'node20_1')] }), ['Ran on Node 24 or newer']);
   });
