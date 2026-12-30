@@ -1,15 +1,14 @@
 // Pure rules shared by the pipeline scripts, kept apart so they can be unit tested.
 
-export function planVersions({ last, next, liveVersion, buildId }) {
+export function planVersions({ last, next, liveVersion }) {
   const prodVersion = next ?? last;
   // Live is already the next version when a Prod run published it but could not add the tag.
   if (liveVersion !== last && liveVersion !== next) {
     throw new Error(`The Marketplace has ${liveVersion}, but the last release tag is v${last}.`);
   }
-  const [major, minor] = prodVersion.split('.');
   return {
     prodVersion,
-    devVersion: `${major}.${minor}.${buildId}`, // build IDs only go up, so every dev release is newer
+    devDescription: next ? `Pre-release of ${next}` : `No release due since ${last}`,
     isNewVersion: next !== null,
   };
 }

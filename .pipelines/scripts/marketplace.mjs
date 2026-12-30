@@ -1,4 +1,4 @@
-// marketplace.mjs versions --build-id <id>   Sets devVersion, prodVersion and isNewVersion.
+// marketplace.mjs versions   Sets prodVersion, devDescription and isNewVersion.
 // marketplace.mjs publish --vsix <file> [--expect <version>]   Publishes, then waits until it is accepted.
 // publish signs in with the Azure identity of the AzureCLI task, so there is no stored token.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -10,7 +10,7 @@ import { planVersions } from './checks.mjs';
 const MARKETPLACE = '499b84ac-1321-427f-aa17-267ca6975798'; // Azure DevOps and Marketplace resource ID
 const { values, positionals: [command] } = parseArgs({
   allowPositionals: true,
-  options: { 'build-id': { type: 'string' }, vsix: { type: 'string' }, expect: { type: 'string' } },
+  options: { vsix: { type: 'string' }, expect: { type: 'string' } },
 });
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 
@@ -49,7 +49,6 @@ async function versions() {
   const plan = planVersions({
     ...commits,
     liveVersion: await liveVersion(manifest),
-    buildId: values['build-id'],
   });
   for (const [name, value] of Object.entries(plan)) {
     console.log(`${name}: ${value}`);

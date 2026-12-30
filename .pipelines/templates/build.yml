@@ -29,7 +29,7 @@ jobs:
       - script: npm run build:cidev
         displayName: App Build
 
-      - script: node .pipelines/scripts/marketplace.mjs versions --build-id $(Build.BuildId)
+      - script: node .pipelines/scripts/marketplace.mjs versions
         name: setVersions
         displayName: Set Versions
 
@@ -38,8 +38,8 @@ jobs:
           mkdir -p '$(Build.ArtifactStagingDirectory)'
           node .pipelines/scripts/release.mjs stamp $(setVersions.prodVersion)
           npx --no-install tfx extension create --manifest-globs azure-devops-extension.json --output-path '$(Build.ArtifactStagingDirectory)/prod.vsix'
-          node .pipelines/scripts/package-dev.mjs $(setVersions.devVersion) --output '$(Build.ArtifactStagingDirectory)/dev.vsix'
-        displayName: Package Prod and Dev
+          cp -R dist '$(Build.ArtifactStagingDirectory)/dist' # the Dev stage packages this
+        displayName: Package Prod
 
       - task: PublishPipelineArtifact@1
         displayName: Publish Artifact

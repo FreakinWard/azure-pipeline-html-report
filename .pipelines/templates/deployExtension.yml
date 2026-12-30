@@ -14,6 +14,9 @@ jobs:
     environment: ${{ parameters.environmentType }}
     pool:
       vmImage: ubuntu-latest
+    ${{ if eq(parameters.environmentType, 'Dev') }}:
+      variables:
+        devDescription: $[ stageDependencies.stageBuild.Build.outputs['setVersions.devDescription'] ]
     strategy:
       runOnce:
         deploy:
@@ -29,6 +32,18 @@ jobs:
 
             - template: npmInstall.yml
 
+            # Every branch publishes to the same dev extension, and the Marketplace only accepts higher
+            # versions. Numbering by time, here and not in Build, gives every deploy and rerun a new one.
+            - ${{ if eq(parameters.environmentType, 'Dev') }}:
+              - script: |
+                  set -e
+                  version="1.4.$(date +%s)"
+                  cp -R '$(Pipeline.Workspace)/$(buildPackageName)/dist' dist
+                  node .pipelines/scripts/package-dev.mjs "$version" --description '$(devDescription)' --output '$(Pipeline.Workspace)/dev.vsix'
+                  echo "##vso[task.setvariable variable=devVersion;isOutput=true]$version"
+                name: packageDev
+                displayName: Package Dev
+
             - task: AzureCLI@2
               displayName: Publish to Marketplace
               timeoutInMinutes: 30
@@ -39,7 +54,7 @@ jobs:
                 ${{ if eq(parameters.environmentType, 'Prod') }}:
                   inlineScript: node .pipelines/scripts/release.mjs prod
                 ${{ else }}:
-                  inlineScript: node .pipelines/scripts/marketplace.mjs publish --vsix "$(Pipeline.Workspace)/$(buildPackageName)/dev.vsix"
+                  inlineScript: node .pipelines/scripts/marketplace.mjs publish --vsix "$(Pipeline.Workspace)/dev.vsix"
               env:
                 PROD_VSIX: $(Pipeline.Workspace)/$(buildPackageName)/prod.vsix
                 RELEASE_NOTES: $(Agent.TempDirectory)/release-notes.md
