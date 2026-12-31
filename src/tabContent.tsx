@@ -7,6 +7,7 @@ import { Build, BuildRestClient, Attachment } from "azure-devops-extension-api/B
 import { Observer } from "azure-devops-ui/Observer";
 import { Tab, TabBar, TabSize } from "azure-devops-ui/Tabs";
 import { sortInRunOrder } from "./reportOrder";
+import { showsTabRow } from "./tabRow";
 
 const ATTACHMENT_TYPE = "report-html";
 
@@ -144,7 +145,7 @@ export default class TaskAttachmentPanel extends React.Component<TaskAttachmentP
 
     return (
         <div className={containerClass}>
-          {attachments.length > 1 ? (
+          {showsTabRow(attachments.map(attachment => attachment.name)) ? (
               <>
                 <TabBar
                     onSelectedTabChanged={newTabId => this.setState({ selectedTabId: newTabId })}
