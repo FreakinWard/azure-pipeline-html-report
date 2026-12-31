@@ -11,7 +11,9 @@ An Azure DevOps extension that provides a task for publishing HTML formatted rep
 
 In order to see a report tab you must use the  `Publish HTML Report` task. This is a supporting task which adds HTML output from the build pipeline(s) for viewing.
 
-- The task takes one mandatory parameter `reportDir` which should reference the HTML filename or directory to be published. The optional `tabName` parameter may also be supplied to configure the name of the tab displayed under `Reports` in the Azure DevOps UI.
+- The task takes one mandatory parameter `reportDir` which should reference the HTML filename or directory to be published. The optional `tabName` parameter names the report's own tab, which is shown inside the `HTML Viewer` tab of the build. The `HTML Viewer` label itself is set by the extension and can't be changed from a pipeline.
+
+- A single report only gets its own tab when you set `tabName`. Without it, the report is shown with no tab above it.
 
 - Report tab names will use the filename rather than the `tabName` when a directory path has been provided for the `reportDir` parameter. This is the default behaviour and must be overridden by setting `useFilenameTabs` parameter is set to `false`.
 
